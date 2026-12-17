@@ -1,10 +1,11 @@
+# Runs in the first terminal of a new workspace: onCreate once, onStart at every start.
 onCreate:
-  - sudo apt-get update -y
-  - sudo corepack enable
-  - sudo npm install -g @angular/cli
-  - yarn
+  - npm ci
+
 onStart:
   - |
-        WS_DOMAIN=`cat /home/ubuntu/runcode/ws-url-domain.txt`
-        printf "\nGO TO THIS URL TO VIEW PAGE \033[4;34m https://4200-${WS_DOMAIN}\033[0;30m\n\n"
-        yarn start
+        # Shows the address once the app answers.
+        URL="https://4200-$(cat ~/runcode/ws-url-domain.txt)"
+        (until curl -s -o /dev/null http://127.0.0.1:4200; do kill -0 $$ 2> /dev/null || exit; sleep 1; done
+         printf "\n\033[1mYour app is ready:\033[0m \033[4;34m$URL\033[0m\n\n") > /dev/tty 2>&1 &
+        npm start
